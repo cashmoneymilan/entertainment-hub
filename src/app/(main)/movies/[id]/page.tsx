@@ -50,16 +50,6 @@ export default function MovieDetailPage({ params }: { params: Promise<{ id: stri
         <div className="absolute inset-0 gradient-overlay-bottom" />
         <div className="absolute inset-0 gradient-overlay-left" />
 
-        {/* Play button center */}
-        <button
-          onClick={() => setPlaying(true)}
-          className="absolute inset-0 flex items-center justify-center group/play"
-        >
-          <div className="size-20 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center group-hover/play:bg-primary/80 group-hover/play:scale-110 transition-all duration-300">
-            <Play className="size-8 fill-white text-white ml-1" />
-          </div>
-        </button>
-
         {/* Content overlay */}
         <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10">
           <div className="flex gap-6 items-end max-w-4xl">

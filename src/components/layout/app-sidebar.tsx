@@ -11,7 +11,6 @@ import {
   Trophy,
   Download,
   LayoutGrid,
-  Search,
 } from "lucide-react";
 import {
   Sidebar,
@@ -41,7 +40,6 @@ const contentNav = [
 ];
 
 const toolsNav = [
-  { label: "Search", href: "#search", icon: Search },
   { label: "Downloads", href: "/downloads", icon: Download },
 ];
 

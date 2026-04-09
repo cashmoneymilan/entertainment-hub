@@ -59,7 +59,7 @@ export function HeroSection({ items }: { items: HeroItem[] }) {
       <div className="absolute inset-0 gradient-overlay-left" />
 
       {/* Content */}
-      <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10 space-y-3 max-w-2xl">
+      <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10 pb-10 md:pb-14 space-y-3 max-w-2xl">
         <div className="flex items-center gap-2">
           {item.rating && item.rating > 0 && (
             <Badge variant="secondary" className="text-xs bg-yellow-500/20 text-yellow-400 border-yellow-500/30">

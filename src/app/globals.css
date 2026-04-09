@@ -157,10 +157,10 @@
 
 /* Gradient overlays */
 .gradient-overlay-bottom {
-  background: linear-gradient(to top, oklch(0.13 0.005 285) 0%, oklch(0.13 0.005 285 / 80%) 30%, transparent 100%);
+  background: linear-gradient(to top, oklch(0.13 0.005 285) 0%, oklch(0.13 0.005 285 / 95%) 20%, oklch(0.13 0.005 285 / 50%) 45%, transparent 100%);
 }
 .gradient-overlay-left {
-  background: linear-gradient(to right, oklch(0.13 0.005 285) 0%, oklch(0.13 0.005 285 / 60%) 40%, transparent 100%);
+  background: linear-gradient(to right, oklch(0.13 0.005 285 / 80%) 0%, oklch(0.13 0.005 285 / 40%) 25%, transparent 55%);
 }
 
 /* Live pulse */
