@@ -18,20 +18,25 @@ export default function MatchDetailPage({ params }: { params: Promise<{ id: stri
 
   const currentStream = streams?.[selectedStream];
 
+  // Use streamed.pk's own watch page as embed (embedsports.top is dead)
+  const embedUrl = currentStream
+    ? `https://streamed.pk/watch/${sourceId}/${source}/${currentStream.streamNo}`
+    : null;
+
   return (
     <div className="space-y-4 max-w-5xl">
       <h1 className="text-xl font-bold tracking-tight">Match Stream</h1>
 
       {isLoading ? (
         <Skeleton className="w-full aspect-video rounded-lg" />
-      ) : currentStream ? (
+      ) : embedUrl ? (
         <>
-          <StreamPlayer embedUrl={currentStream.embedUrl} />
+          <StreamPlayer embedUrl={embedUrl} />
 
           <div className="flex items-center gap-3">
             <Select
               value={String(selectedStream)}
-              onValueChange={(v) => setSelectedStream(Number(v))}
+              onValueChange={(v) => setSelectedStream(Number(v ?? "0"))}
             >
               <SelectTrigger className="w-48">
                 <SelectValue placeholder="Select stream" />
@@ -45,8 +50,8 @@ export default function MatchDetailPage({ params }: { params: Promise<{ id: stri
                 ))}
               </SelectContent>
             </Select>
-            {currentStream.hd && <Badge variant="secondary">HD</Badge>}
-            <Badge variant="outline">{currentStream.language}</Badge>
+            {currentStream?.hd && <Badge variant="secondary">HD</Badge>}
+            {currentStream?.language && <Badge variant="outline">{currentStream.language}</Badge>}
           </div>
         </>
       ) : (

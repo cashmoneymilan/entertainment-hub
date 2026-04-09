@@ -32,11 +32,22 @@ export function formatDate(timestamp: number): string {
 }
 
 export function getTitle(
-  title: string | { romaji?: string; english?: string; native?: string } | undefined
+  title: string | Record<string, string> | undefined | null
 ): string {
   if (!title) return "Unknown";
   if (typeof title === "string") return title;
-  return title.english || title.romaji || title.native || "Unknown";
+  if (typeof title === "object") {
+    return (
+      title.english ||
+      title.romaji ||
+      title.native ||
+      title.en ||
+      title.userPreferred ||
+      Object.values(title).find((v) => typeof v === "string" && v.length > 0) ||
+      "Unknown"
+    );
+  }
+  return "Unknown";
 }
 
 export function tmdbImage(path: string | null, size = "w500"): string {

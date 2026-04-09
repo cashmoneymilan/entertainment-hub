@@ -1,40 +1,33 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useMultiviewStore, type PanelContent, type LayoutMode } from "@/stores/multiview-store";
-import { StreamPlayer } from "@/components/ui/stream-player";
-import { VideoPlayer } from "@/components/ui/video-player";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, X, Maximize2, Minimize2, Volume2, VolumeX, LayoutGrid } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useDebounce } from "@/hooks/use-debounce";
+import { getTitle } from "@/lib/constants";
+import useSWR from "swr";
+import type { Match } from "@/types/sports";
+
+const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
 function PanelRenderer({ content, muted }: { content: PanelContent; muted: boolean }) {
   if (content.embedUrl) {
     return (
       <iframe
-        src={content.embedUrl}
+        src={content.embedUrl + (muted ? "" : "")}
         width="100%"
         height="100%"
         frameBorder="0"
         allowFullScreen
         allow="autoplay; fullscreen; picture-in-picture"
         className="absolute inset-0"
-      />
-    );
-  }
-  if (content.streamUrl) {
-    return (
-      <video
-        src={content.streamUrl}
-        className="absolute inset-0 w-full h-full object-contain bg-black"
-        controls
-        muted={muted}
-        autoPlay
       />
     );
   }
@@ -45,69 +38,125 @@ function PanelRenderer({ content, muted }: { content: PanelContent; muted: boole
   );
 }
 
-function AddContentDialog({ onAdd }: { onAdd: (content: PanelContent) => void }) {
-  const [url, setUrl] = useState("");
-  const [title, setTitle] = useState("");
+function AddContentDialog({
+  open,
+  onOpenChange,
+  onAdd,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onAdd: (content: PanelContent) => void;
+}) {
+  const [movieQuery, setMovieQuery] = useState("");
+  const [tvQuery, setTvQuery] = useState("");
+  const debouncedMovie = useDebounce(movieQuery);
+  const debouncedTv = useDebounce(tvQuery);
+
+  const { data: liveMatches } = useSWR<Match[]>(open ? "/api/matches/live" : null, fetcher);
+  const { data: movieResults } = useSWR(
+    debouncedMovie ? `/api/movies/search?q=${encodeURIComponent(debouncedMovie)}` : null,
+    fetcher
+  );
+  const { data: tvResults } = useSWR(
+    debouncedTv ? `/api/tv/search?q=${encodeURIComponent(debouncedTv)}` : null,
+    fetcher
+  );
+
+  const addMatch = (match: Match) => {
+    const src = match.sources[0];
+    if (!src) return;
+    onAdd({
+      type: "sports",
+      title: match.title,
+      embedUrl: `https://streamed.pk/watch/${src.id}/${src.source}/1`,
+    });
+    onOpenChange(false);
+  };
+
+  const addMovie = (movie: { id: number; title: string }) => {
+    onAdd({
+      type: "movie",
+      title: movie.title,
+      embedUrl: `https://cinesrc.st/embed/movie/${movie.id}?color=%23a855f7&autoplay=true`,
+    });
+    onOpenChange(false);
+  };
+
+  const addTV = (show: { id: number; name: string }) => {
+    onAdd({
+      type: "tv",
+      title: show.name,
+      embedUrl: `https://cinesrc.st/embed/tv/${show.id}?s=1&e=1&color=%23a855f7&autoplay=true`,
+    });
+    onOpenChange(false);
+  };
 
   return (
-    <Dialog>
-      <DialogTrigger
-        render={
-          <Button variant="ghost" className="size-full min-h-32 border-2 border-dashed border-border/50 hover:border-primary/30 rounded-lg gap-2">
-            <Plus className="size-5" />
-            <span className="text-xs">Add Content</span>
-          </Button>
-        }
-      />
-      <DialogContent>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg max-h-[80vh] overflow-hidden flex flex-col">
         <DialogHeader>
           <DialogTitle className="text-sm">Add Content to Panel</DialogTitle>
         </DialogHeader>
-        <Tabs defaultValue="sports">
-          <TabsList className="w-full">
+        <Tabs defaultValue="sports" className="flex-1 overflow-hidden flex flex-col">
+          <TabsList className="w-full shrink-0">
             <TabsTrigger value="sports" className="text-xs">Sports</TabsTrigger>
-            <TabsTrigger value="movie" className="text-xs">Movie/TV</TabsTrigger>
-            <TabsTrigger value="anime" className="text-xs">Anime</TabsTrigger>
-            <TabsTrigger value="custom" className="text-xs">Custom URL</TabsTrigger>
+            <TabsTrigger value="movie" className="text-xs">Movies</TabsTrigger>
+            <TabsTrigger value="tv" className="text-xs">TV Shows</TabsTrigger>
           </TabsList>
-          <TabsContent value="sports" className="space-y-2">
-            <p className="text-xs text-muted-foreground">
-              Browse to a sports match first, then copy the stream embed URL here.
-            </p>
-            <Input placeholder="Stream embed URL" value={url} onChange={(e) => setUrl(e.target.value)} />
-            <Input placeholder="Label (e.g. PSG vs LIV)" value={title} onChange={(e) => setTitle(e.target.value)} />
-            <Button size="sm" className="text-xs" onClick={() => { if (url) onAdd({ type: "sports", title: title || "Sports Stream", embedUrl: url }); }}>
-              Add Stream
-            </Button>
+
+          <TabsContent value="sports" className="flex-1 overflow-y-auto space-y-1 mt-2">
+            {liveMatches && liveMatches.length > 0 ? (
+              liveMatches.map((m) => (
+                <button
+                  key={m.id}
+                  onClick={() => addMatch(m)}
+                  className="w-full text-left p-2 rounded-lg border border-border/50 hover:border-primary/30 transition-colors"
+                >
+                  <p className="text-xs font-medium">{m.title}</p>
+                  <p className="text-[10px] text-muted-foreground">{m.category}</p>
+                </button>
+              ))
+            ) : (
+              <p className="text-xs text-muted-foreground py-4 text-center">No live matches</p>
+            )}
           </TabsContent>
-          <TabsContent value="movie" className="space-y-2">
-            <p className="text-xs text-muted-foreground">
-              Enter a TMDB ID to embed a movie or TV episode.
-            </p>
-            <Input placeholder="TMDB ID (e.g. 1084242)" value={url} onChange={(e) => setUrl(e.target.value)} />
-            <Input placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} />
-            <Button size="sm" className="text-xs" onClick={() => {
-              if (url) onAdd({ type: "movie", title: title || "Movie", embedUrl: `https://cinesrc.st/embed/movie/${url}?color=%23a855f7` });
-            }}>
-              Add Movie
-            </Button>
+
+          <TabsContent value="movie" className="flex-1 overflow-y-auto space-y-2 mt-2">
+            <Input
+              placeholder="Search movies..."
+              value={movieQuery}
+              onChange={(e) => setMovieQuery(e.target.value)}
+              className="shrink-0"
+            />
+            {movieResults?.results?.map((m: { id: number; title: string; release_date?: string }) => (
+              <button
+                key={m.id}
+                onClick={() => addMovie(m)}
+                className="w-full text-left p-2 rounded-lg border border-border/50 hover:border-primary/30 transition-colors"
+              >
+                <p className="text-xs font-medium">{m.title}</p>
+                {m.release_date && <p className="text-[10px] text-muted-foreground">{m.release_date.slice(0, 4)}</p>}
+              </button>
+            ))}
           </TabsContent>
-          <TabsContent value="anime" className="space-y-2">
-            <p className="text-xs text-muted-foreground">
-              Paste a direct video URL (MP4 or M3U8) from an anime episode.
-            </p>
-            <Input placeholder="Video URL" value={url} onChange={(e) => setUrl(e.target.value)} />
-            <Input placeholder="Label" value={title} onChange={(e) => setTitle(e.target.value)} />
-            <Button size="sm" className="text-xs" onClick={() => { if (url) onAdd({ type: "anime", title: title || "Anime", streamUrl: url }); }}>
-              Add Episode
-            </Button>
-          </TabsContent>
-          <TabsContent value="custom" className="space-y-2">
-            <Input placeholder="Any embed URL" value={url} onChange={(e) => setUrl(e.target.value)} />
-            <Input placeholder="Label" value={title} onChange={(e) => setTitle(e.target.value)} />
-            <Button size="sm" className="text-xs" onClick={() => { if (url) onAdd({ type: "sports", title: title || "Custom", embedUrl: url }); }}>
-              Add
-            </Button>
+
+          <TabsContent value="tv" className="flex-1 overflow-y-auto space-y-2 mt-2">
+            <Input
+              placeholder="Search TV shows..."
+              value={tvQuery}
+              onChange={(e) => setTvQuery(e.target.value)}
+              className="shrink-0"
+            />
+            {tvResults?.results?.map((s: { id: number; name: string; first_air_date?: string }) => (
+              <button
+                key={s.id}
+                onClick={() => addTV(s)}
+                className="w-full text-left p-2 rounded-lg border border-border/50 hover:border-primary/30 transition-colors"
+              >
+                <p className="text-xs font-medium">{s.name}</p>
+                {s.first_air_date && <p className="text-[10px] text-muted-foreground">{s.first_air_date.slice(0, 4)}</p>}
+              </button>
+            ))}
           </TabsContent>
         </Tabs>
       </DialogContent>
@@ -121,9 +170,10 @@ export default function MultiviewPage() {
     setLayout, setPanel, removePanel, setAudioFocus, setMaximized,
   } = useMultiviewStore();
 
+  const [addDialogOpen, setAddDialogOpen] = useState(false);
+  const [addingPanelIndex, setAddingPanelIndex] = useState(0);
   const panelCount = layout === "2-panel" ? 2 : layout === "3-panel" ? 3 : 4;
 
-  // Keyboard shortcuts
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
@@ -131,15 +181,10 @@ export default function MultiviewPage() {
         const idx = Number(e.key) - 1;
         if (idx < panelCount) setAudioFocus(idx);
       }
-      if (e.key === "m" || e.key === "M") {
-        // Toggle mute handled by audio focus
-      }
       if (e.key === "f" || e.key === "F") {
         setMaximized(maximizedIndex !== null ? null : audioFocusIndex);
       }
-      if (e.key === "Escape") {
-        setMaximized(null);
-      }
+      if (e.key === "Escape") setMaximized(null);
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
@@ -159,7 +204,7 @@ export default function MultiviewPage() {
           <LayoutGrid className="size-4" /> Multi-View
         </h1>
         <div className="flex items-center gap-2">
-          <Select value={layout} onValueChange={(v) => setLayout(v as LayoutMode)}>
+          <Select value={layout} onValueChange={(v) => setLayout((v ?? "4-panel") as LayoutMode)}>
             <SelectTrigger className="w-32 h-8 text-xs">
               <SelectValue />
             </SelectTrigger>
@@ -169,7 +214,7 @@ export default function MultiviewPage() {
               <SelectItem value="4-panel">4 Panels</SelectItem>
             </SelectContent>
           </Select>
-          <div className="text-[10px] text-muted-foreground">
+          <div className="text-[10px] text-muted-foreground hidden md:block">
             1-4: focus | F: fullscreen | Esc: exit
           </div>
         </div>
@@ -185,7 +230,7 @@ export default function MultiviewPage() {
             <div
               key={i}
               className={cn(
-                "relative rounded-lg overflow-hidden bg-black border-2 transition-colors",
+                "relative rounded-lg overflow-hidden bg-black border-2 transition-colors min-h-[200px]",
                 isFocused ? "border-primary" : "border-border/30",
                 maximizedIndex === i && "col-span-2 row-span-2",
                 layout === "3-panel" && i === 0 && maximizedIndex === null && "row-span-2"
@@ -195,7 +240,6 @@ export default function MultiviewPage() {
               {content ? (
                 <>
                   <PanelRenderer content={content} muted={!isFocused} />
-                  {/* Controls overlay */}
                   <div className="absolute top-1 left-1 right-1 flex items-center justify-between z-10 opacity-0 hover:opacity-100 transition-opacity">
                     <Badge variant="secondary" className="text-[9px] bg-black/70 text-white border-0">
                       {isFocused ? <Volume2 className="size-2.5 mr-1" /> : <VolumeX className="size-2.5 mr-1" />}
@@ -222,12 +266,24 @@ export default function MultiviewPage() {
                   </div>
                 </>
               ) : (
-                <AddContentDialog onAdd={(c) => setPanel(i, c)} />
+                <button
+                  onClick={() => { setAddingPanelIndex(i); setAddDialogOpen(true); }}
+                  className="size-full min-h-32 flex flex-col items-center justify-center gap-2 text-muted-foreground hover:text-primary transition-colors"
+                >
+                  <Plus className="size-6" />
+                  <span className="text-xs">Add Content</span>
+                </button>
               )}
             </div>
           );
         })}
       </div>
+
+      <AddContentDialog
+        open={addDialogOpen}
+        onOpenChange={setAddDialogOpen}
+        onAdd={(content) => setPanel(addingPanelIndex, content)}
+      />
     </div>
   );
 }
