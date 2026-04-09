@@ -6,7 +6,9 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const res = await fetch(`${CONSUMET_URL}/meta/anilist/info/${id}`, {
+    // Use /data/ endpoint which returns metadata reliably
+    // The /info/ endpoint tries to scrape episodes and often fails
+    const res = await fetch(`${CONSUMET_URL}/meta/anilist/data/${id}`, {
       next: { revalidate: 600 },
     });
     const data = await res.json();
