@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import type { Match } from "@/types/sports";
 import { LiveBadge } from "@/components/ui/live-badge";
 import { formatDate } from "@/lib/constants";
@@ -27,8 +26,8 @@ export function MatchCard({ match }: { match: Match }) {
         <div className="flex items-center gap-3">
           <div className="flex-1 flex items-center gap-2 min-w-0">
             {match.teams?.home?.badge && (
-              <Image
-                src={`https://streamed.pk${match.teams.home.badge}`}
+              <img
+                src={`https://streamed.pk/api/images/proxy/${match.teams.home.badge}.webp`}
                 alt=""
                 width={24}
                 height={24}
@@ -47,8 +46,8 @@ export function MatchCard({ match }: { match: Match }) {
               {match.teams?.away?.name || "TBD"}
             </span>
             {match.teams?.away?.badge && (
-              <Image
-                src={`https://streamed.pk${match.teams.away.badge}`}
+              <img
+                src={`https://streamed.pk/api/images/proxy/${match.teams.away.badge}.webp`}
                 alt=""
                 width={24}
                 height={24}
