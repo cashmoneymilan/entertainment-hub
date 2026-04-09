@@ -2,8 +2,7 @@
 
 import { useTrendingTV, usePopularTV } from "@/hooks/use-movies";
 import { MovieCard } from "@/components/ui/movie-card";
-import { SectionHeader } from "@/components/ui/section-header";
-import { ContentGrid } from "@/components/ui/content-grid";
+import { ContentCarousel } from "@/components/ui/content-carousel";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function TVPage() {
@@ -12,31 +11,27 @@ export default function TVPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-xl font-bold tracking-tight">TV Shows</h1>
-      <section>
-        <SectionHeader title="Trending This Week" href="/tv/search" />
-        {trending?.results ? (
-          <ContentGrid>
-            {trending.results.slice(0, 20).map((s) => (
-              <MovieCard key={s.id} id={s.id} title={s.name} posterPath={s.poster_path} year={s.first_air_date} rating={s.vote_average} type="tv" />
-            ))}
-          </ContentGrid>
-        ) : (
-          <ContentGrid>{Array.from({ length: 10 }).map((_, i) => <Skeleton key={i} className="aspect-[2/3] rounded-lg" />)}</ContentGrid>
-        )}
-      </section>
-      <section>
-        <SectionHeader title="Popular" />
-        {popular?.results ? (
-          <ContentGrid>
-            {popular.results.slice(0, 20).map((s) => (
-              <MovieCard key={s.id} id={s.id} title={s.name} posterPath={s.poster_path} year={s.first_air_date} rating={s.vote_average} type="tv" />
-            ))}
-          </ContentGrid>
-        ) : (
-          <ContentGrid>{Array.from({ length: 10 }).map((_, i) => <Skeleton key={i} className="aspect-[2/3] rounded-lg" />)}</ContentGrid>
-        )}
-      </section>
+      <h1 className="text-2xl font-bold tracking-tight">TV Shows</h1>
+
+      {trending?.results ? (
+        <ContentCarousel title="Trending This Week" href="/tv/search">
+          {trending.results.map((s) => (
+            <MovieCard key={s.id} id={s.id} title={s.name} posterPath={s.poster_path} year={s.first_air_date} rating={s.vote_average} type="tv" overview={s.overview} />
+          ))}
+        </ContentCarousel>
+      ) : (
+        <div className="flex gap-3">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="w-[180px] aspect-[2/3] rounded-lg shrink-0" />)}</div>
+      )}
+
+      {popular?.results ? (
+        <ContentCarousel title="Popular">
+          {popular.results.map((s) => (
+            <MovieCard key={s.id} id={s.id} title={s.name} posterPath={s.poster_path} year={s.first_air_date} rating={s.vote_average} type="tv" overview={s.overview} />
+          ))}
+        </ContentCarousel>
+      ) : (
+        <div className="flex gap-3">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="w-[180px] aspect-[2/3] rounded-lg shrink-0" />)}</div>
+      )}
     </div>
   );
 }
