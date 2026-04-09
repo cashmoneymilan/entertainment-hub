@@ -39,7 +39,7 @@ export function ContentCarousel({ title, href, children, className }: ContentCar
   };
 
   return (
-    <section className={cn("group/carousel relative", className)}>
+    <section className={cn("group/carousel relative overflow-hidden", className)}>
       <div className="flex items-center justify-between mb-3 px-1">
         <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
         {href && (
