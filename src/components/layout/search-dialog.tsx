@@ -66,7 +66,7 @@ export function SearchDialog({
       }
       if (mangaRes.status === "fulfilled" && mangaRes.value?.results) {
         for (const r of mangaRes.value.results.slice(0, 4)) {
-          items.push({ id: r.id, title: getTitle(r.title), type: "manga", href: `/manga/${r.id}` });
+          items.push({ id: r.id, title: getTitle(r.title), type: "manga", href: `/manga/${encodeURIComponent(r.id)}` });
         }
       }
 
