@@ -5,7 +5,10 @@ const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36";
 
 export async function GET() {
   try {
-    const res = await fetch(BASE, { headers: { "User-Agent": UA }, next: { revalidate: 300 } });
+    const res = await fetch(`${BASE}/search?q=&type=&status=&page=1`, {
+      headers: { "User-Agent": UA },
+      next: { revalidate: 300 },
+    });
     const html = await res.text();
     const $ = cheerio.load(html);
 
@@ -13,12 +16,17 @@ export async function GET() {
 
     $("a[href^='/manga/']").each((_, el) => {
       const href = $(el).attr("href") || "";
-      const img = $(el).find("img");
-      const title = img.attr("alt") || $(el).text().trim();
-      const image = img.attr("data-src") || img.attr("src") || null;
       const id = href.replace("/manga/", "");
+      if (!id || results.find((r) => r.id === id)) return;
 
-      if (id && title && !results.find((r) => r.id === id)) {
+      const img = $(el).find("img");
+      const image = img.attr("data-src") || img.attr("src") || null;
+      const parent = $(el).parent();
+      const title = parent.find(".font-black").first().text().trim() ||
+                    img.attr("alt")?.replace(/(.+)\s\1$/, "$1").trim() ||
+                    "";
+
+      if (title) {
         results.push({ id, title, image });
       }
     });

@@ -19,12 +19,18 @@ export async function GET(request: NextRequest) {
 
     $("a[href^='/manga/']").each((_, el) => {
       const href = $(el).attr("href") || "";
-      const img = $(el).find("img");
-      const title = img.attr("alt") || $(el).text().trim();
-      const image = img.attr("data-src") || img.attr("src") || null;
       const id = href.replace("/manga/", "");
+      if (!id || results.find((r) => r.id === id)) return;
 
-      if (id && title && !results.find((r) => r.id === id)) {
+      const img = $(el).find("img");
+      const image = img.attr("data-src") || img.attr("src") || null;
+      // Title is in a sibling div with font-black class
+      const parent = $(el).parent();
+      const title = parent.find(".font-black").first().text().trim() ||
+                    img.attr("alt")?.replace(/(.+)\s\1$/, "$1").trim() || // Remove duplicate alt text
+                    "";
+
+      if (title) {
         results.push({ id, title, image });
       }
     });
