@@ -21,7 +21,7 @@ export default function MangaDetailPage({ params }: { params: Promise<{ id: stri
   const chapters = info.chapters || [];
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-6 max-w-4xl mx-auto">
       <div className="flex gap-4">
         {info.image && (
           <Image src={info.image} alt={title} width={128} height={192} className="rounded-lg shrink-0" unoptimized />

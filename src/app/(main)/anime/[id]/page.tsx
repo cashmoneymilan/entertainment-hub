@@ -25,7 +25,7 @@ export default function AnimeDetailPage({ params }: { params: Promise<{ id: stri
   const score = info.rating ? (typeof info.rating === "number" && info.rating > 10 ? info.rating : info.rating) : null;
 
   return (
-    <div className="space-y-6 max-w-5xl">
+    <div className="space-y-6 max-w-5xl mx-auto">
       {/* Banner */}
       {info.cover && (
         <div className="relative h-48 md:h-64 rounded-lg overflow-hidden">

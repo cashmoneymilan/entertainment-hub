@@ -14,7 +14,7 @@ export default function DownloadsPage() {
   const failed = jobs.filter((j) => j.status === "failed");
 
   return (
-    <div className="space-y-6 max-w-3xl">
+    <div className="space-y-6 max-w-3xl mx-auto">
       <h1 className="text-xl font-bold tracking-tight flex items-center gap-2">
         <Download className="size-5" /> Downloads
       </h1>

@@ -28,7 +28,7 @@ export default function AnimeWatchPage({
   const embedUrl = `${CINETARO_BASE}/${lang}/${id}/1/${epNum}`;
 
   return (
-    <div className="space-y-4 max-w-5xl">
+    <div className="space-y-4 max-w-5xl mx-auto">
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 text-sm">
         <Button variant="ghost" size="icon" className="size-8" render={<Link href={`/anime/${id}`} />}>

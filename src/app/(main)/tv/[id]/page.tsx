@@ -18,7 +18,7 @@ export default function TVDetailPage({ params }: { params: Promise<{ id: string 
   if (!show) return <p className="text-muted-foreground">Show not found</p>;
 
   return (
-    <div className="space-y-6 max-w-5xl">
+    <div className="space-y-6 max-w-5xl mx-auto">
       <div className="relative aspect-video rounded-lg overflow-hidden bg-muted">
         <Image src={tmdbImage(show.backdrop_path, "w1280")} alt={show.name} fill className="object-cover" />
         <div className="absolute inset-0 bg-black/50 flex items-center justify-center">

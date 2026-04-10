@@ -18,7 +18,7 @@ export default function FootballiaMatchPage({
   if (isLoading) return <Skeleton className="w-full aspect-video rounded-lg" />;
 
   return (
-    <div className="space-y-4 max-w-5xl">
+    <div className="space-y-4 max-w-5xl mx-auto">
       {match ? (
         <>
           <h1 className="text-xl font-bold">

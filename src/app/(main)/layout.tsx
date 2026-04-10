@@ -92,7 +92,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
 
       {/* Main content */}
       <main className="pt-14 min-h-dvh">
-        <div className="max-w-[1400px] mx-auto px-4 md:px-6 py-6">
+        <div className="w-full max-w-screen-2xl mx-auto px-4 md:px-8 lg:px-12 py-6">
           {children}
         </div>
       </main>

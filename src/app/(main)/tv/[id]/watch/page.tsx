@@ -42,7 +42,7 @@ export default function TVWatchPage({ params }: { params: Promise<{ id: string }
   }, [episode, season, seasonData, goToEpisode]);
 
   return (
-    <div className="space-y-4 max-w-5xl">
+    <div className="space-y-4 max-w-5xl mx-auto">
       <StreamPlayer embedUrl={embedUrl} />
 
       <div className="flex items-center gap-3 flex-wrap">
