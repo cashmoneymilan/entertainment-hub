@@ -55,8 +55,8 @@ export function HeroSection({ items }: { items: HeroItem[] }) {
       ))}
 
       {/* Gradient overlays */}
-      <div className="absolute inset-0 gradient-overlay-bottom" />
-      <div className="absolute inset-0 gradient-overlay-left" />
+      <div className="absolute inset-0 gradient-b" />
+      <div className="absolute inset-0 gradient-l" />
 
       {/* Content */}
       <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10 pb-10 md:pb-14 space-y-3 max-w-2xl">

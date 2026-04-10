@@ -47,8 +47,8 @@ export default function MovieDetailPage({ params }: { params: Promise<{ id: stri
           className="object-cover"
           priority
         />
-        <div className="absolute inset-0 gradient-overlay-bottom" />
-        <div className="absolute inset-0 gradient-overlay-left" />
+        <div className="absolute inset-0 gradient-b" />
+        <div className="absolute inset-0 gradient-l" />
 
         {/* Content overlay */}
         <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10">

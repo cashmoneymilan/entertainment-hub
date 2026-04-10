@@ -3,10 +3,11 @@
 import { use, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useStreams } from "@/hooks/use-sports";
-import { StreamPlayer } from "@/components/ui/stream-player";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ExternalLink } from "lucide-react";
 
 export default function MatchDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -18,22 +19,34 @@ export default function MatchDetailPage({ params }: { params: Promise<{ id: stri
 
   const currentStream = streams?.[selectedStream];
 
-  // Use streamed.pk's own watch page as embed (embedsports.top is dead)
-  const embedUrl = currentStream
-    ? `https://streamed.pk/watch/${sourceId}/${source}/${currentStream.streamNo}`
+  // Use the API-provided embedUrl first, fallback to streamed.pk watch page
+  const embedUrl = currentStream?.embedUrl || null;
+  const watchUrl = sourceId && source
+    ? `https://streamed.pk/watch/${sourceId}/${source}/${currentStream?.streamNo || 1}`
     : null;
 
   return (
-    <div className="space-y-4 max-w-5xl">
-      <h1 className="text-xl font-bold tracking-tight">Match Stream</h1>
+    <div className="space-y-4 max-w-5xl mx-auto">
+      <h1 className="text-xl font-semibold">Match Stream</h1>
 
       {isLoading ? (
-        <Skeleton className="w-full aspect-video rounded-lg" />
+        <Skeleton className="w-full aspect-video rounded-xl" />
       ) : embedUrl ? (
         <>
-          <StreamPlayer embedUrl={embedUrl} />
+          <div className="aspect-video rounded-xl overflow-hidden bg-black">
+            <iframe
+              src={embedUrl}
+              width="100%"
+              height="100%"
+              frameBorder="0"
+              allowFullScreen
+              allow="autoplay; fullscreen; picture-in-picture"
+              title="Match stream"
+              className="w-full h-full"
+            />
+          </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-wrap">
             <Select
               value={String(selectedStream)}
               onValueChange={(v) => setSelectedStream(Number(v ?? "0"))}
@@ -44,7 +57,7 @@ export default function MatchDetailPage({ params }: { params: Promise<{ id: stri
               <SelectContent>
                 {streams?.map((s, i) => (
                   <SelectItem key={s.id} value={String(i)}>
-                    Stream {s.streamNo} - {s.language}
+                    Stream {s.streamNo} — {s.language}
                     {s.hd && " (HD)"}
                   </SelectItem>
                 ))}
@@ -52,11 +65,32 @@ export default function MatchDetailPage({ params }: { params: Promise<{ id: stri
             </Select>
             {currentStream?.hd && <Badge variant="secondary">HD</Badge>}
             {currentStream?.language && <Badge variant="outline">{currentStream.language}</Badge>}
+
+            {watchUrl && (
+              <a href={watchUrl} target="_blank" rel="noopener noreferrer">
+                <Button variant="outline" size="sm" className="gap-1.5 text-xs">
+                  <ExternalLink className="size-3" /> Open on Streamed.pk
+                </Button>
+              </a>
+            )}
           </div>
         </>
+      ) : watchUrl ? (
+        <div className="space-y-4">
+          <div className="aspect-video rounded-xl bg-[#111] flex items-center justify-center">
+            <div className="text-center space-y-3">
+              <p className="text-sm text-white/50">Embed source is currently unavailable</p>
+              <a href={watchUrl} target="_blank" rel="noopener noreferrer">
+                <Button className="gap-2">
+                  <ExternalLink className="size-4" /> Watch on Streamed.pk
+                </Button>
+              </a>
+            </div>
+          </div>
+        </div>
       ) : (
-        <div className="py-12 text-center text-sm text-muted-foreground">
-          No streams available for this match
+        <div className="aspect-video rounded-xl bg-[#111] flex items-center justify-center">
+          <p className="text-sm text-white/40">No streams available for this match</p>
         </div>
       )}
     </div>
