@@ -11,7 +11,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BookOpen, Download } from "lucide-react";
 
 export default function MangaDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+  const { id: rawId } = use(params);
+  const id = decodeURIComponent(rawId);
   const { data: info, isLoading } = useMangaInfo(id);
 
   if (isLoading) return <div className="space-y-4"><Skeleton className="h-40 rounded-lg" /><Skeleton className="h-8 w-48" /></div>;
@@ -50,7 +51,7 @@ export default function MangaDetailPage({ params }: { params: Promise<{ id: stri
             {chapters.map((ch) => (
               <Link
                 key={ch.id}
-                href={`/manga/read/${id}/${ch.id}`}
+                href={`/manga/read/${encodeURIComponent(id)}/${encodeURIComponent(ch.id)}`}
                 className="flex items-center gap-2 p-2 rounded-lg border border-border/50 hover:border-primary/30 transition-colors"
               >
                 <BookOpen className="size-4 text-muted-foreground shrink-0" />

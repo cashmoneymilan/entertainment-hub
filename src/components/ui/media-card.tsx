@@ -33,7 +33,7 @@ export const MediaCard = memo(function MediaCard({
   genres,
 }: MediaCardProps) {
   const displayTitle = getTitle(title);
-  const href = type === "anime" ? `/anime/${id}` : `/manga/${id}`;
+  const href = type === "anime" ? `/anime/${id}` : `/manga/${encodeURIComponent(id)}`;
 
   return (
     <Link href={href} className="group block shrink-0 w-[160px] md:w-[180px]">
