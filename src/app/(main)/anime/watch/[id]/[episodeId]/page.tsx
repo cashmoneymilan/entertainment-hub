@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { getTitle } from "@/lib/constants";
 import { ChevronLeft, ChevronRight, ArrowLeft } from "lucide-react";
 
-const CINETARO_BASE = "https://api.cinetaro.buzz/anime/anilist";
+const VIDSRC_BASE = "https://vidsrc.icu/embed/anime";
 
 export default function AnimeWatchPage({
   params,
@@ -23,9 +23,9 @@ export default function AnimeWatchPage({
 
   const title = info ? getTitle(info.title) : "Loading...";
   const totalEps = info?.totalEpisodes || 0;
-  const lang = isDub ? "dub" : "sub";
+  const dubFlag = isDub ? "1" : "0";
 
-  const embedUrl = `${CINETARO_BASE}/${lang}/${id}/1/${epNum}`;
+  const embedUrl = `${VIDSRC_BASE}/${id}/${epNum}/${dubFlag}`;
 
   return (
     <div className="space-y-4 max-w-5xl mx-auto">
