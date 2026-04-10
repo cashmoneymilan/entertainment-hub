@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { getTitle } from "@/lib/constants";
 import { ChevronLeft, ChevronRight, ArrowLeft } from "lucide-react";
 
-const MEGAPLAY_BASE = "https://megaplay.buzz/stream/ani";
+const CINETARO_BASE = "https://api.cinetaro.buzz/anime/anilist";
 
 export default function AnimeWatchPage({
   params,
@@ -25,7 +25,7 @@ export default function AnimeWatchPage({
   const totalEps = info?.totalEpisodes || 0;
   const lang = isDub ? "dub" : "sub";
 
-  const embedUrl = `${MEGAPLAY_BASE}/${id}/${epNum}/${lang}`;
+  const embedUrl = `${CINETARO_BASE}/${lang}/${id}/1/${epNum}`;
 
   return (
     <div className="space-y-4 max-w-5xl">

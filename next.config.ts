@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "image.tmdb.org" },
       { protocol: "https", hostname: "footballia.eu" },
       { protocol: "https", hostname: "img.youtube.com" },
+      { protocol: "https", hostname: "uploads.mangadex.org" },
     ],
   },
   async headers() {
