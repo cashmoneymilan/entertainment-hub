@@ -1,4 +1,7 @@
-const MANGADEX = "https://api.mangadex.org";
+import * as cheerio from "cheerio";
+
+const BASE = "https://mangapill.com";
+const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36";
 
 export async function GET(
   _request: Request,
@@ -6,55 +9,50 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-
-    // Get manga info
-    const mangaRes = await fetch(`${MANGADEX}/manga/${id}?includes[]=cover_art&includes[]=author`, {
+    const res = await fetch(`${BASE}/manga/${id}`, {
+      headers: { "User-Agent": UA },
       next: { revalidate: 600 },
     });
-    const manga = await mangaRes.json();
-    const attrs = manga.data?.attributes || {};
-    const titles = attrs.title || {};
-    const title = titles.en || Object.values(titles)[0] || "Unknown";
-    const desc = attrs.description?.en || "";
+    const html = await res.text();
+    const $ = cheerio.load(html);
 
-    const cover = (manga.data?.relationships || []).find(
-      (r: Record<string, unknown>) => r.type === "cover_art"
-    );
-    const coverFile = cover?.attributes?.fileName;
-    const image = coverFile
-      ? `https://uploads.mangadex.org/covers/${id}/${coverFile}.512.jpg`
-      : null;
+    const title = $("h1").first().text().trim() || "Unknown";
+    const image = $("img[alt]").first().attr("src") || null;
+    const description = $("p.text--secondary").first().text().trim() || $("div.font-light").first().text().trim() || "";
+    const status = $("div.flex span:contains('Status')").next().text().trim() || "";
 
-    // Get chapters
-    const chapRes = await fetch(
-      `${MANGADEX}/manga/${id}/feed?limit=100&order[chapter]=asc&translatedLanguage[]=en&includes[]=scanlation_group`,
-      { next: { revalidate: 300 } }
-    );
-    const chapData = await chapRes.json();
+    const genres: string[] = [];
+    $("a[href^='/search?genre=']").each((_, el) => {
+      genres.push($(el).text().trim());
+    });
 
-    const chapters = (chapData.data || []).map((c: Record<string, unknown>) => {
-      const ca = c.attributes as Record<string, unknown>;
-      return {
-        id: c.id,
-        title: ca.title || `Chapter ${ca.chapter || "?"}`,
-        chapterNumber: ca.chapter,
-        volumeNumber: ca.volume,
-        pages: ca.pages,
-        releaseDate: ca.publishAt,
-      };
+    const chapters: Array<{
+      id: string;
+      title: string;
+      chapterNumber: string;
+    }> = [];
+
+    $("a[href*='/chapters/']").each((_, el) => {
+      const href = $(el).attr("href") || "";
+      const text = $(el).text().trim();
+      const chId = href.split("/chapters/")[1] || href;
+
+      if (chId) {
+        chapters.push({
+          id: chId,
+          title: text || `Chapter ${chId}`,
+          chapterNumber: chId,
+        });
+      }
     });
 
     return Response.json({
       id,
       title,
       image,
-      description: desc,
-      status: attrs.status,
-      genres: (attrs.tags || [])
-        .filter((t: Record<string, unknown>) => (t.attributes as Record<string, unknown>)?.group === "genre")
-        .map((t: Record<string, unknown>) => (t.attributes as Record<string, unknown>)?.name as Record<string, string>)
-        .map((n: Record<string, string>) => n?.en || "")
-        .filter(Boolean),
+      description,
+      status,
+      genres,
       chapters,
     });
   } catch {
