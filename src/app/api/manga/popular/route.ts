@@ -5,7 +5,7 @@ const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36";
 
 export async function GET() {
   try {
-    const res = await fetch(`${BASE}/search?q=&type=&status=&page=1`, {
+    const res = await fetch(BASE, {
       headers: { "User-Agent": UA },
       next: { revalidate: 300 },
     });
