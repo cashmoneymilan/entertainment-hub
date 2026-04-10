@@ -16,7 +16,7 @@ export async function GET() {
 
     $("a[href^='/manga/']").each((_, el) => {
       const href = $(el).attr("href") || "";
-      const id = href.replace("/manga/", "");
+      const id = href.replace("/manga/", "").replace(/\//g, "--");
       if (!id || results.find((r) => r.id === id)) return;
 
       const img = $(el).find("img");

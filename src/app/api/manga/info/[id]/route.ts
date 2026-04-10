@@ -9,7 +9,9 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const res = await fetch(`${BASE}/manga/${id}`, {
+    // Convert our URL-safe ID back to MangaPill's slash format
+    const realId = id.replace(/--/g, "/");
+    const res = await fetch(`${BASE}/manga/${realId}`, {
       headers: { "User-Agent": UA },
       next: { revalidate: 600 },
     });

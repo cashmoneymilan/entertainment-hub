@@ -14,9 +14,7 @@ export default function MangaReadPage({
 }: {
   params: Promise<{ id: string; chapterId: string }>;
 }) {
-  const { id: rawId, chapterId: rawChapterId } = use(params);
-  const id = decodeURIComponent(rawId);
-  const chapterId = decodeURIComponent(rawChapterId);
+  const { id, chapterId } = use(params);
   const { data: pages, isLoading } = useChapterPages(id, chapterId);
   const { data: info } = useMangaInfo(id);
 
@@ -28,7 +26,7 @@ export default function MangaReadPage({
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" className="size-8" render={<Link href={`/manga/${encodeURIComponent(id)}`} />}>
+        <Button variant="ghost" size="icon" className="size-8" render={<Link href={`/manga/${id}`} />}>
           <ArrowLeft className="size-4" />
         </Button>
         <h1 className="text-sm font-medium truncate">
@@ -38,12 +36,12 @@ export default function MangaReadPage({
 
       <div className="flex items-center justify-center gap-2">
         {prevCh && (
-          <Button variant="outline" size="sm" className="text-xs gap-1" render={<Link href={`/manga/read/${encodeURIComponent(id)}/${encodeURIComponent(prevCh.id)}`} />}>
+          <Button variant="outline" size="sm" className="text-xs gap-1" render={<Link href={`/manga/read/${id}/${prevCh.id}`} />}>
             <ChevronLeft className="size-3" /> Prev
           </Button>
         )}
         {nextCh && (
-          <Button variant="outline" size="sm" className="text-xs gap-1" render={<Link href={`/manga/read/${encodeURIComponent(id)}/${encodeURIComponent(nextCh.id)}`} />}>
+          <Button variant="outline" size="sm" className="text-xs gap-1" render={<Link href={`/manga/read/${id}/${nextCh.id}`} />}>
             Next <ChevronRight className="size-3" />
           </Button>
         )}
@@ -65,12 +63,12 @@ export default function MangaReadPage({
 
       <div className="flex items-center justify-center gap-2 pb-8">
         {prevCh && (
-          <Button variant="outline" size="sm" className="text-xs gap-1" render={<Link href={`/manga/read/${encodeURIComponent(id)}/${encodeURIComponent(prevCh.id)}`} />}>
+          <Button variant="outline" size="sm" className="text-xs gap-1" render={<Link href={`/manga/read/${id}/${prevCh.id}`} />}>
             <ChevronLeft className="size-3" /> Previous Chapter
           </Button>
         )}
         {nextCh && (
-          <Button variant="outline" size="sm" className="text-xs gap-1" render={<Link href={`/manga/read/${encodeURIComponent(id)}/${encodeURIComponent(nextCh.id)}`} />}>
+          <Button variant="outline" size="sm" className="text-xs gap-1" render={<Link href={`/manga/read/${id}/${nextCh.id}`} />}>
             Next Chapter <ChevronRight className="size-3" />
           </Button>
         )}

@@ -19,7 +19,8 @@ export async function GET(request: NextRequest) {
 
     $("a[href^='/manga/']").each((_, el) => {
       const href = $(el).attr("href") || "";
-      const id = href.replace("/manga/", "");
+      // Replace slash with double-dash so it works as a single URL segment
+      const id = href.replace("/manga/", "").replace(/\//g, "--");
       if (!id || results.find((r) => r.id === id)) return;
 
       const img = $(el).find("img");
