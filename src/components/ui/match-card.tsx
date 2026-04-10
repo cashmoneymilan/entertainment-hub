@@ -5,7 +5,6 @@ import Link from "next/link";
 import type { Match } from "@/types/sports";
 import { LiveBadge } from "@/components/ui/live-badge";
 import { formatDate } from "@/lib/constants";
-import { Play } from "lucide-react";
 
 export const MatchCard = memo(function MatchCard({ match }: { match: Match }) {
   const source = match.sources[0];
@@ -17,56 +16,49 @@ export const MatchCard = memo(function MatchCard({ match }: { match: Match }) {
 
   return (
     <Link href={href} className="group block">
-      <div className="rounded-xl border border-border/40 bg-card p-4 hover:border-primary/40 hover:bg-card/80 transition-all duration-200 hover:shadow-lg hover:shadow-primary/5">
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-[11px] text-muted-foreground uppercase tracking-wider font-medium">
+      <div className="rounded-xl border border-white/5 bg-[#111114] p-5 hover:border-indigo-500/30 hover:bg-[#151518] transition-all duration-200">
+        <div className="flex items-center justify-between mb-4">
+          <span className="text-[11px] text-white/40 uppercase tracking-wider font-medium">
             {match.category}
           </span>
           {isLive && <LiveBadge />}
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex-1 flex items-center gap-3 min-w-0">
-            {match.teams?.home?.badge && (
-              <img
-                src={`https://streamed.pk/api/images/proxy/${match.teams.home.badge}.webp`}
-                alt=""
-                width={36}
-                height={36}
-                className="size-9 object-contain"
-              />
-            )}
-            <span className="text-sm font-semibold truncate">
-              {match.teams?.home?.name || "TBD"}
-            </span>
-          </div>
-
-          <span className="text-xs text-muted-foreground font-bold px-2 py-1 rounded bg-muted/50">VS</span>
-
-          <div className="flex-1 flex items-center gap-3 min-w-0 justify-end">
-            <span className="text-sm font-semibold truncate text-right">
-              {match.teams?.away?.name || "TBD"}
-            </span>
-            {match.teams?.away?.badge && (
-              <img
-                src={`https://streamed.pk/api/images/proxy/${match.teams.away.badge}.webp`}
-                alt=""
-                width={36}
-                height={36}
-                className="size-9 object-contain"
-              />
-            )}
-          </div>
+        {/* Home team */}
+        <div className="flex items-center gap-3 mb-3">
+          {match.teams?.home?.badge ? (
+            <img
+              src={`https://streamed.pk/api/images/proxy/${match.teams.home.badge}.webp`}
+              alt={match.teams.home.name || ""}
+              className="size-10 object-contain shrink-0"
+            />
+          ) : (
+            <div className="size-10 rounded bg-white/5 shrink-0" />
+          )}
+          <span className="text-[15px] font-semibold">
+            {match.teams?.home?.name || "TBD"}
+          </span>
         </div>
 
-        <div className="flex items-center justify-between mt-3">
-          <p className="text-[11px] text-muted-foreground">
-            {formatDate(match.date)}
-          </p>
-          <div className="size-7 rounded-full bg-primary/10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-            <Play className="size-3 text-primary fill-current" />
-          </div>
+        {/* Away team */}
+        <div className="flex items-center gap-3 mb-4">
+          {match.teams?.away?.badge ? (
+            <img
+              src={`https://streamed.pk/api/images/proxy/${match.teams.away.badge}.webp`}
+              alt={match.teams.away.name || ""}
+              className="size-10 object-contain shrink-0"
+            />
+          ) : (
+            <div className="size-10 rounded bg-white/5 shrink-0" />
+          )}
+          <span className="text-[15px] font-semibold">
+            {match.teams?.away?.name || "TBD"}
+          </span>
         </div>
+
+        <p className="text-[12px] text-white/30">
+          {formatDate(match.date)}
+        </p>
       </div>
     </Link>
   );
