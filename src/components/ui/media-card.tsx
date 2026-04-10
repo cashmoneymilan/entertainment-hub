@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -19,7 +20,7 @@ interface MediaCardProps {
   genres?: string[];
 }
 
-export function MediaCard({
+export const MediaCard = memo(function MediaCard({
   id,
   title,
   image,
@@ -80,4 +81,4 @@ export function MediaCard({
       <p className="text-xs font-medium truncate mt-1.5 px-0.5 group-hover:text-primary transition-colors">{displayTitle}</p>
     </Link>
   );
-}
+});

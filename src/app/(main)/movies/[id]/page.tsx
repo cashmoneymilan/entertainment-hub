@@ -126,7 +126,7 @@ export default function MovieDetailPage({ params }: { params: Promise<{ id: stri
         <section>
           <h2 className="text-lg font-semibold mb-4">Trailer</h2>
           <div className="aspect-video max-w-3xl rounded-xl overflow-hidden">
-            <iframe src={`https://www.youtube.com/embed/${trailer.key}`} width="100%" height="100%" allowFullScreen />
+            <iframe src={`https://www.youtube.com/embed/${trailer.key.replace(/[^a-zA-Z0-9_-]/g, "")}`} width="100%" height="100%" allowFullScreen title="Movie trailer" sandbox="allow-scripts allow-same-origin allow-presentation" />
           </div>
         </section>
       )}

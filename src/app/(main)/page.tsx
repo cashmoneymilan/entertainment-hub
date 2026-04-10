@@ -55,7 +55,7 @@ export default function HomePage() {
     if (trendingAnime?.results) {
       for (const a of trendingAnime.results.slice(0, 2)) {
         if (a.image) {
-          const cover = (a as unknown as Record<string, unknown>).cover as string | undefined;
+          const cover = a.cover;
           items.push({
             id: a.id,
             title: getTitle(a.title),

@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { tmdbImage } from "@/lib/constants";
@@ -15,7 +16,7 @@ interface MovieCardProps {
   overview?: string;
 }
 
-export function MovieCard({
+export const MovieCard = memo(function MovieCard({
   id,
   title,
   posterPath,
@@ -62,4 +63,4 @@ export function MovieCard({
       <p className="text-xs font-medium truncate mt-1.5 px-0.5 group-hover:text-primary transition-colors">{title}</p>
     </Link>
   );
-}
+});

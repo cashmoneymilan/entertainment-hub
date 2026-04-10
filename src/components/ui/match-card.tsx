@@ -1,12 +1,13 @@
 "use client";
 
+import { memo } from "react";
 import Link from "next/link";
 import type { Match } from "@/types/sports";
 import { LiveBadge } from "@/components/ui/live-badge";
 import { formatDate } from "@/lib/constants";
 import { Play } from "lucide-react";
 
-export function MatchCard({ match }: { match: Match }) {
+export const MatchCard = memo(function MatchCard({ match }: { match: Match }) {
   const source = match.sources[0];
   const href = source
     ? `/sports/match/${match.id}?source=${source.source}&sourceId=${source.id}`
@@ -69,4 +70,4 @@ export function MatchCard({ match }: { match: Match }) {
       </div>
     </Link>
   );
-}
+});

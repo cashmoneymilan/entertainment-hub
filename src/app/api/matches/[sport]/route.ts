@@ -4,10 +4,12 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ sport: string }> }
 ) {
-  const { sport } = await params;
-  const res = await fetch(`${STREAMED_BASE}/api/matches/${sport}`, {
-    next: { revalidate: 60 },
-  });
-  const data = await res.json();
-  return Response.json(data);
+  try {
+    const { sport } = await params;
+    const res = await fetch(`${STREAMED_BASE}/api/matches/${sport}`, { next: { revalidate: 60 } });
+    const data = await res.json();
+    return Response.json(data);
+  } catch {
+    return Response.json([]);
+  }
 }

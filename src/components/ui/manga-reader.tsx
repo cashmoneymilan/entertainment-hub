@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import type { ChapterPage } from "@/types/manga";
 
 interface MangaReaderProps {
@@ -13,15 +12,13 @@ export function MangaReader({ pages, className }: MangaReaderProps) {
     <div className={className}>
       <div className="max-w-3xl mx-auto space-y-1">
         {pages.map((page) => (
-          <div key={page.page} className="relative w-full">
-            <Image
+          <div key={page.page} className="relative w-full min-h-[200px] bg-muted/20">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
               src={page.img}
               alt={`Page ${page.page}`}
-              width={800}
-              height={1200}
               className="w-full h-auto"
               loading={page.page <= 3 ? "eager" : "lazy"}
-              unoptimized
             />
           </div>
         ))}

@@ -64,7 +64,9 @@ export default function AnimeDetailPage({ params }: { params: Promise<{ id: stri
             {info.genres?.map((g) => <Badge key={g} variant="outline" className="text-[10px]">{g}</Badge>)}
           </div>
           {info.description && (
-            <p className="text-sm text-muted-foreground leading-relaxed line-clamp-4" dangerouslySetInnerHTML={{ __html: info.description }} />
+            <p className="text-sm text-muted-foreground leading-relaxed line-clamp-4">
+              {info.description.replace(/<[^>]*>/g, "")}
+            </p>
           )}
         </div>
       </div>
@@ -74,7 +76,7 @@ export default function AnimeDetailPage({ params }: { params: Promise<{ id: stri
         <section>
           <h2 className="text-lg font-semibold mb-3">Trailer</h2>
           <div className="aspect-video max-w-2xl rounded-lg overflow-hidden">
-            <iframe src={`https://www.youtube.com/embed/${info.trailer.id}`} width="100%" height="100%" allowFullScreen className="rounded-lg" />
+            <iframe src={`https://www.youtube.com/embed/${info.trailer.id.replace(/[^a-zA-Z0-9_-]/g, "")}`} width="100%" height="100%" allowFullScreen title="Anime trailer" sandbox="allow-scripts allow-same-origin allow-presentation" className="rounded-lg" />
           </div>
         </section>
       )}

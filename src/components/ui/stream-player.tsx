@@ -15,6 +15,7 @@ export function StreamPlayer({ embedUrl, className }: StreamPlayerProps) {
         frameBorder="0"
         allowFullScreen
         allow="autoplay; fullscreen; picture-in-picture"
+        title="Stream player"
         className="rounded-lg"
       />
     </div>
