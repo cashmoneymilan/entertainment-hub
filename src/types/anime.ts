@@ -9,6 +9,7 @@ export interface AnimeInfo {
   releaseDate?: string | number;
   rating?: number;
   type?: string;
+  format?: string;
   totalEpisodes?: number;
   genres?: string[];
   season?: string;
